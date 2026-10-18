@@ -3,9 +3,9 @@
  */
 export class Establishments {
     /**
-     * @param {string} baseUrl - The base URL of the API (defaults to http://localhost:8000)
+     * @param {string} baseUrl - The base URL of the API (defaults to VITE_API_URL, then http://localhost:8000)
      */
-    constructor(baseUrl = 'http://localhost:8000') {
+    constructor(baseUrl = import.meta.env?.VITE_API_URL || 'http://localhost:8000') {
         this.baseUrl = baseUrl;
     }
 

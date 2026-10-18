@@ -1,11 +1,16 @@
-import { Establishments } from './establishments.js';
+import './style.css';
+import L from 'leaflet';
+import './lib/leaflet-icons.js';
+import { Establishments } from './lib/establishments.js';
+import { parseWktPoint, popupContent } from './lib/map-helpers.js';
 
 const MADRID = [40.4168, -3.7038];
+const MIN_FETCH_ZOOM = 14;
 const establishmentsApi = new Establishments();
 const markers = L.layerGroup();
 let inFlight;
 
-const map = L.map('map').setView(MADRID, 13);
+const map = L.map('map').setView(MADRID, MIN_FETCH_ZOOM);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -24,23 +29,6 @@ function visibleBounds(mapInstance) {
     };
 }
 
-function parseWktPoint(wkt) {
-    const match = /POINT\s*\(\s*([+-]?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)\s*\)/i.exec(wkt ?? '');
-    if (!match) {
-        return null;
-    }
-    return { lng: Number(match[1]), lat: Number(match[2]) };
-}
-
-function popupContent(establishment) {
-    const name = establishment.tags?.name;
-    const amenity = establishment.tags?.amenity;
-    if (name && amenity) {
-        return `${name} (${amenity})`;
-    }
-    return name || amenity || `Establishment ${establishment.id}`;
-}
-
 function renderEstablishments(establishments) {
     markers.clearLayers();
     for (const establishment of establishments) {
@@ -55,12 +43,19 @@ function renderEstablishments(establishments) {
 }
 
 async function loadVisibleEstablishments() {
+    if (map.getZoom() < MIN_FETCH_ZOOM) {
+        return;
+    }
+
     inFlight?.abort();
     inFlight = new AbortController();
     const signal = inFlight.signal;
 
     try {
         const establishments = await establishmentsApi.getEstablishments(visibleBounds(map), signal);
+        if (signal.aborted) {
+            return;
+        }
         renderEstablishments(establishments);
     } catch (error) {
         if (error.name === 'AbortError') {
