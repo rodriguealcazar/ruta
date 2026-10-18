@@ -29,6 +29,12 @@ function visibleBounds(mapInstance) {
     };
 }
 
+function createPopup(establishment) {
+    const element = document.createElement('div');
+    element.textContent = popupContent(establishment);
+    return element;
+}
+
 function renderEstablishments(establishments) {
     markers.clearLayers();
     for (const establishment of establishments) {
@@ -37,7 +43,7 @@ function renderEstablishments(establishments) {
             continue;
         }
         L.marker([point.lat, point.lng])
-            .bindPopup(popupContent(establishment))
+            .bindPopup(createPopup(establishment))
             .addTo(markers);
     }
 }
