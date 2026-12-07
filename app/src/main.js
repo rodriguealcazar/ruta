@@ -5,12 +5,13 @@ import { Establishments } from './lib/establishments.js';
 import { parseWktPoint, popupContent } from './lib/map-helpers.js';
 
 const MADRID = [40.4168, -3.7038];
+const DEFAULT_ZOOM = 14;
 const MIN_FETCH_ZOOM = 14;
 const establishmentsApi = new Establishments();
 const markers = L.layerGroup();
 let inFlight;
 
-const map = L.map('map').setView(MADRID, MIN_FETCH_ZOOM);
+const map = L.map('map').setView(MADRID, DEFAULT_ZOOM);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
